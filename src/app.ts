@@ -10,6 +10,7 @@ import {
   type ZodTypeProvider,
 } from "fastify-type-provider-zod";
 import { env } from "@/env";
+import { bpaRoutes } from "@/routes/bpa";
 import { authRoutes } from "@/routes/auth";
 import { errorHandler } from "@/utils/error-handler/error-handler";
 
@@ -68,6 +69,7 @@ server.setErrorHandler(errorHandler);
 
 server.register(fastifyCookie);
 server.register(authRoutes, { prefix: "/auth" });
+server.register(bpaRoutes, { prefix: "/bpa" });
 
 server.get("/help", () => {
   return {

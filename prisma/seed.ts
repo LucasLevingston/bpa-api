@@ -1,3 +1,4 @@
+import { hashPassword } from '../src/lib/hashPassword';
 import { Race, UserRoleEnum } from "./generated/prisma";
 import { makeAddress } from "./seed/functions/makeAddress";
 import { makeHealthDepartment } from "./seed/functions/makeHealthDepartment";
@@ -32,7 +33,7 @@ async function main() {
             email: "secretario@example.com",
             role: UserRoleEnum.ADMIN,
             race: Race.NOT_INFORMED,
-            password: "123456",
+            password: await hashPassword("123456"),
           },
         },
         {
@@ -46,7 +47,7 @@ async function main() {
             email: "gerente@example.com",
             role: UserRoleEnum.USER,
             race: Race.NOT_INFORMED,
-            password: "123456",
+            password: await hashPassword("123456"),
           },
         },
       ],
@@ -70,7 +71,7 @@ async function main() {
                 email: "digitador@example.com",
                 role: UserRoleEnum.USER,
                 race: Race.NOT_INFORMED,
-                password: "123456",
+                password: await hashPassword("123456"),
               },
             },
           ],
@@ -95,7 +96,7 @@ async function main() {
       email: "paciente@example.com",
       role: UserRoleEnum.USER,
       race: Race.BROWN,
-      password: "123456",
+      password: await hashPassword("123456"),
       addressId: "address-paciente",
     });
 
