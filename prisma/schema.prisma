@@ -1,0 +1,120 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "./generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Race {
+  WHITE
+  BLACK
+  BROWN
+  YELLOW
+  INDIGENOUS
+  NOT_INFORMED
+}
+
+model HealthDepartment {
+  id             String          @id
+  name           String
+  city           String
+  state          String
+  addressId      String?
+  address        Address?        @relation(fields: [addressId], references: [id])
+  establishments Establishment[]
+  employments    Employment[]
+}
+
+model Establishment {
+  id                 String            @id
+  name               String
+  healthDepartmentId String?
+  healthDepartment   HealthDepartment? @relation(fields: [healthDepartmentId], references: [id])
+  procedures         Procedure[]
+  employments        Employment[]
+}
+
+model Address {
+  id                String             @id @default(uuid())
+  street            String
+  city              String
+  state             String
+  zipCode           String
+  neighborhood      String
+  users             User[]
+  healthDepartments HealthDepartment[]
+}
+
+enum UserRoleEnum {
+  USER
+  ADMIN
+}
+
+enum EmploymentType {
+  SECRETARIAT
+  ESTABLISHMENT
+}
+
+model Employment {
+  id String @id @default(uuid())
+
+  userCpf String
+  user    User   @relation(fields: [userCpf], references: [cpfOrCns])
+
+  type EmploymentType
+
+  establishmentId String?
+  establishment   Establishment? @relation(fields: [establishmentId], references: [id])
+
+  healthDepartmentId String?
+  healthDepartment   HealthDepartment? @relation(fields: [healthDepartmentId], references: [id])
+
+  role     String
+  hiredAt  DateTime
+  firedAt  DateTime?
+  isActive Boolean   @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userCpf])
+  @@index([healthDepartmentId])
+}
+
+model User {
+  cpfOrCns  String   @id
+  name      String
+  password  String
+  birthDate DateTime
+  phone     String?
+  email     String?
+  race      Race
+  addressId String?
+  address   Address? @relation(fields: [addressId], references: [id])
+
+  role UserRoleEnum
+
+  proceduresAsPatient      Procedure[]  @relation("PatientProcedures")
+  proceduresAsProfessional Procedure[]  @relation("ProfessionalProcedures")
+  proceduresEntered        Procedure[]  @relation("EnteredProcedures")
+  employments              Employment[]
+}
+
+model Procedure {
+  id   String   @id @default(uuid())
+  code Int
+  date DateTime
+
+  establishmentId String
+  establishment   Establishment @relation(fields: [establishmentId], references: [id])
+
+  patientCpf      String
+  professionalCpf String
+  enteredByCpf    String
+
+  patient      User @relation("PatientProcedures", fields: [patientCpf], references: [cpfOrCns])
+  professional User @relation("ProfessionalProcedures", fields: [professionalCpf], references: [cpfOrCns])
+  enteredBy    User @relation("EnteredProcedures", fields: [enteredByCpf], references: [cpfOrCns])
+}
